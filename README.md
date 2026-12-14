@@ -43,36 +43,40 @@
 
 ## Table of Contents
 
-- [Introduction](#introduction)
-- [Problem statement](#problem-statement)
-- [Objectives](#objectives)
+- [Academic project](#academic-project)
+- [Introduction and purpose](#introduction-and-purpose)
 - [Main features](#main-features)
   - [Citizen capabilities](#citizen-capabilities)
   - [Administrator capabilities](#administrator-capabilities)
+- [Screenshots](#screenshots)
+  - [Citizen experience](#citizen-experience)
+  - [Administrator experience](#administrator-experience)
+  - [Email notifications](#email-notifications)
+  - [Reports](#reports)
 - [How IDENTIX works](#how-identix-works)
 - [System architecture](#system-architecture)
 - [Technology stack](#technology-stack)
 - [Requirements](#requirements)
 - [Installation](#installation)
   - [1. Prerequisites](#1-prerequisites)
-  - [2. Import the NetBeans project](#2-import-the-netbeans-project)
-  - [3. Create and migrate the database](#3-create-and-migrate-the-database)
-  - [4. Configure the database connection](#4-configure-the-database-connection)
-  - [5. Optional: configure email](#5-optional-configure-email)
-  - [6. Run the application](#6-run-the-application)
-  - [7. Attachment backup and moving](#7-attachment-backup-and-moving)
+  - [2. Clone the repository](#2-clone-the-repository)
+  - [3. Import the NetBeans project](#3-import-the-netbeans-project)
+  - [4. Create and migrate the database](#4-create-and-migrate-the-database)
+  - [5. Configure the database connection](#5-configure-the-database-connection)
+  - [6. Optional: configure email](#6-optional-configure-email)
+  - [7. Run the application](#7-run-the-application)
   - [Setup troubleshooting](#setup-troubleshooting)
 - [Demo accounts](#demo-accounts)
 - [Complaint attachments](#complaint-attachments)
 - [Database overview](#database-overview)
-- [Database implementation](#database-implementation)
+- [Database highlights](#database-highlights)
 - [Testing status](#testing-status)
 - [Project structure](#project-structure)
 - [Documentation](#documentation)
 - [Third-party libraries and licensing](#third-party-libraries-and-licensing)
 - [Known limitations and future scope](#known-limitations-and-future-scope)
 
-## Introduction
+## Introduction and purpose
 
 IDENTIX is a desktop Citizen Complaint Management System built for the Database
 Systems course. Citizens register, submit complaints with optional photo or
@@ -84,14 +88,8 @@ The application is a Java 11 Swing client that uses plain JDBC to talk to a
 MySQL 8 database. It runs entirely on one local machine and is an
 Ant/NetBeans project. It is not a web or cloud system.
 
-## Problem statement
-
 Complaint handling without a shared system tends to lose records, duplicate
-work, and hide accountability. Citizens cannot reliably see who is handling
-their case or why a decision was made, and departments cannot produce
-consistent reports.
-
-IDENTIX addresses this by:
+work, and hide accountability. IDENTIX addresses this by:
 
 - storing every complaint in a relational schema with enforced keys and status
   values;
@@ -100,18 +98,10 @@ IDENTIX addresses this by:
 - giving citizens a tracking ID, notifications, and optional email updates;
 - giving administrators department-scoped queues and PDF reports.
 
-## Objectives
-
-1. Design a normalized relational database for complaints, citizens,
-   departments, categories, attachments, notifications, and audit history.
-2. Enforce integrity with primary keys, foreign keys, unique keys, `CHECK`
-   constraints, and `ENUM` values.
-3. Separate citizen and administrator access with salted password hashing and
-   department-based authorization.
-4. Automate status history and `resolved_at` maintenance with database
-   triggers.
-5. Support optional local image/video evidence without storing media in MySQL.
-6. Provide in-app notifications, email updates, and department-wise PDF reports.
+The design goals are a normalized schema, enforced integrity (`PRIMARY KEY`,
+`FOREIGN KEY`, `UNIQUE`, `CHECK`, `ENUM`), salted password hashing with
+department-based authorization, trigger-backed status history, optional local
+media, and in-app/email updates with department-wise PDF reports.
 
 ## Main features
 
@@ -149,18 +139,81 @@ IDENTIX addresses this by:
 - View statistics.
 - Generate a department-wise PDF report.
 
+## Screenshots
+
+The screenshots below show the current desktop application and the emails it
+sends, using the built-in demo data from the working copy.
+
+### Citizen experience
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/citizen-login.png" alt="Citizen login"><br><sub><b>Citizen login</b> — admin and citizen login tabs.</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/citizen-registration.png" alt="Citizen self-registration"><br><sub><b>Citizen self-registration</b> — personal, contact, and password fields.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/citizen-dashboard.png" alt="Citizen dashboard"><br><sub><b>Citizen dashboard</b> — profile overview, notification bell, and unread badge.</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/citizen-submit-complaint.png" alt="Submit a complaint"><br><sub><b>Submit complaint</b> — category, subject, description, and optional attachments.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/citizen-complaint-detail.png" alt="Citizen complaint detail"><br><sub><b>Complaint detail</b> — tracking ID, status, and the audit timeline.</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/citizen-notifications.png" alt="Citizen notifications"><br><sub><b>Notifications</b> — unread inbox with mark-read controls.</sub></td>
+  </tr>
+</table>
+
+### Administrator experience
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/admin-login.png" alt="Administrator login"><br><sub><b>Administrator login</b> — administrator sign-in tab.</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/admin-dashboard.png" alt="Administrator dashboard"><br><sub><b>Admin dashboard</b> — citizen directory with search and management actions.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/admin-complaints.png" alt="Administrator complaints queue"><br><sub><b>Complaints queue</b> — status filter, complaint list, and action buttons.</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/admin-complaint-detail.png" alt="Administrator complaint detail"><br><sub><b>Complaint detail</b> — full complaint, attachments, and audit log.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/admin-image-preview.png" alt="Attachment image preview"><br><sub><b>Image preview</b> — in-app JPG/JPEG/PNG preview of a complaint attachment.</sub></td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+### Email notifications
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/email-welcome.png" alt="Welcome email"><br><sub><b>Welcome email</b> — sent after citizen self-registration.</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/email-complain_sumitted.png" alt="Complaint submitted email"><br><sub><b>Complaint submitted</b> — tracking ID and complaint summary.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/email-status-update.png" alt="Status update email"><br><sub><b>Status update</b> — previous and new status with remarks.</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/email-concern_department_officer_routing.png" alt="Department officer alert email"><br><sub><b>Department officer routing</b> — new-complaint alert to the owning officer.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/email-super_admin-routing.png" alt="Super admin alert email"><br><sub><b>Super admin routing</b> — new-complaint alert to the super admin.</sub></td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+### Reports
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/admin-reports.png" alt="Department reports panel"><br><sub><b>Department reports</b> — department selector and PDF generation.</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/report-pdf.png" alt="Generated PDF report"><br><sub><b>Generated PDF</b> — department-wise complaint report with citizen details.</sub></td>
+  </tr>
+</table>
+
 ## How IDENTIX works
 
-1. A citizen registers or logs in.
-2. The citizen submits a complaint and optionally attaches media.
-3. The complaint is inserted as `Pending`; MySQL assigns the numeric id and
-   the application builds the tracking ID.
-4. The category determines the department.
-5. The submission notification is inserted in the same transaction; email is
-   sent after commit.
-6. An administrator updates the status; a trigger writes the history row, and
-   the application adds a notification and sends an email.
-7. The citizen tracks the complaint and its full history.
+1. A citizen registers or logs in, then submits a complaint with optional media.
+2. The complaint is stored as `Pending`; the category determines the department,
+   and the application assigns the `CMP-YYYY-NNNNNN` tracking ID.
+3. The submission notification is written in the same transaction; email is sent
+   after commit.
+4. An administrator changes the status; a trigger records the audit row, and the
+   application adds a notification and sends an email.
+5. The citizen tracks the complaint and its full history.
 
 ```mermaid
 %% IDENTIX complaint lifecycle as implemented.
@@ -273,13 +326,11 @@ flowchart TB
     PDF_SVC -->|"temporary file then move"| PDF_OUT
 ```
 
-- **Presentation** — Swing frames and panels on the Event Dispatch Thread.
-- **Application** — DAOs, models, `AttachmentService`, `EmailService`, and the
-  PDF generator.
-- **Persistence** — one shared JDBC connection managed by `DatabaseManager`.
-- **Database** — 10 tables, 2 views, and 5 triggers in MySQL 8.
-- **Local storage** — complaint media under `uploads/<tracking-id>/` and
-  user-selected PDF output.
+The application separates Swing presentation, DAOs and models, and JDBC
+persistence behind one shared `DatabaseManager` connection. Complaint media
+stays under `uploads/<tracking-id>/`, emails are sent asynchronously after
+commit, and PDF reports are written to a user-selected local file. MySQL holds
+10 tables, 2 views, and 5 triggers.
 
 ## Technology stack
 
@@ -296,8 +347,8 @@ flowchart TB
 | IDE | Apache NetBeans |
 | Database tool | MySQL Workbench |
 
-No Maven, Gradle, Spring, ORM, connection pool, cloud storage, or media library
-is used.
+No Maven, Gradle, Spring, ORM, or connection pool is used; all dependencies are
+the seven bundled JARs.
 
 ## Requirements
 
@@ -318,13 +369,21 @@ for a normal setup.
 1. Install a JDK (11 or newer) and Apache NetBeans.
 2. Install MySQL Server 8.0.16 or newer and MySQL Workbench.
 3. Start the MySQL server and keep the `root` password available.
-4. Copy the project folder to the machine. The application runs from this
-   folder.
 
-### 2. Import the NetBeans project
+### 2. Clone the repository
 
-1. Choose **File → Open Project** and select the `IDENTIX` folder. NetBeans
-   detects the Ant project from `nbproject/`.
+```bash
+git clone https://github.com/AdeelHussain20255/Identix-complaint-management-system.git
+cd Identix-complaint-management-system
+```
+
+The application must run from this project folder.
+
+### 3. Import the NetBeans project
+
+1. Choose **File → Open Project** and select the
+   `Identix-complaint-management-system` folder. NetBeans detects the Ant
+   project from `nbproject/`.
 2. Open **Project Properties → Sources** and confirm the source/binary format
    is Java 11.
 3. Confirm the compile classpath contains the seven bundled JARs:
@@ -348,19 +407,25 @@ for a normal setup.
 5. Compiling with a newer JDK while targeting Java 11 may print a
    module-location warning. It is expected and is not a build failure.
 
-### 3. Create and migrate the database
+### 4. Create and migrate the database
 
 Open MySQL Workbench, connect to the local server, and run the scripts in this
 order:
 
-| # | Script | Required | Purpose |
+| # | Script | When | Purpose |
 |---|---|---|---|
-| 1 | `database_setup.sql` | Fresh install only | Creates `citizen_management`, 8 tables, 5 triggers, 2 views, lookup data, and 4 admin accounts |
-| 2 | admin_accounts.sql | Required | Provisions all seven standard demo administrator accounts (idempotent) |
+| 1 | `database_setup.sql` | Fresh install only | Creates `citizen_management`, 8 tables, 5 triggers, 2 views, and lookup data |
+| 2 | `admin_accounts.sql` | Required | Provisions all seven standard demo administrator accounts (idempotent) |
 | 3 | `notifications.sql` | Required | Creates the `notifications` table |
 | 4 | `complaint_attachments.sql` | Required | Creates the `complaint_attachments` table |
-| 4 | `sample_data.sql` | Optional | Inserts 4 demo citizens and 8 sample complaints |
-| 5 | `report_queries.sql` | Optional | Read-only demonstration queries for reports/viva |
+| 5 | `sample_data.sql` | Optional | Inserts 4 demo citizens and 8 sample complaints |
+| 6 | `report_queries.sql` | Optional | Read-only demonstration queries for reports/viva |
+
+If `citizen_management` already exists, skip `database_setup.sql`.
+`admin_accounts.sql` (account provisioning) and the two additive migrations
+(`notifications.sql`, `complaint_attachments.sql`) can be run as appropriate;
+the migrations are safe to re-run. `sample_data.sql` is optional,
+non-idempotent, and should be run only once when demo data is wanted.
 
 Important notes:
 
@@ -368,8 +433,8 @@ Important notes:
   existing one, despite a stale header comment in the file. Run it only where
   `citizen_management` does not already exist; otherwise it fails at
   `CREATE DATABASE`.
-- `database_setup.sql` does not create `notifications` or
-  `complaint_attachments`. Both additive migrations are required.
+- `database_setup.sql` creates neither `notifications` nor
+  `complaint_attachments`; both additive migrations are required.
 - `notifications.sql` and `complaint_attachments.sql` use
   `CREATE TABLE IF NOT EXISTS` and are safe to re-run.
 - `sample_data.sql` is not idempotent; run it once. Its rows are inserted
@@ -378,7 +443,7 @@ Important notes:
 - No standard script deletes existing data. Back up before any manual reset.
 - Personal test scripts are not part of the standard installation.
 
-### 4. Configure the database connection
+### 5. Configure the database connection
 
 1. Copy `db.properties.example` to `db.properties` in the project root (next to
    `build.xml`).
@@ -405,7 +470,7 @@ Alternative configuration methods:
 - `IDENTIX_DB_HOST`, `IDENTIX_DB_PORT`, `IDENTIX_DB_NAME`,
   `IDENTIX_DB_USER`, `IDENTIX_DB_PASSWORD`
 
-### 5. Optional: configure email
+### 6. Optional: configure email
 
 Email is optional; in-app notifications work without it.
 
@@ -421,41 +486,30 @@ classpath lookup, or `IDENTIX_MAIL_*` environment variables.
 Email is sent asynchronously after the database commit and is best-effort:
 failures are logged and never roll back a complaint or status change.
 
-### 6. Run the application
+### 7. Run the application
 
 1. In NetBeans press **F6** (Run Project).
 2. The working directory must be the project folder so `db.properties`,
    `mail.properties`, and `uploads/` resolve correctly.
 3. The entry point is `citizen.ui.MainFrame`.
 
-### 7. Attachment backup and moving
-
-- `uploads/` is created automatically on the first attachment submission.
-- MySQL stores only attachment metadata and a relative path.
-- Back up `uploads/` separately from the database. Restoring MySQL alone leaves
-  attachment rows pointing to missing files.
-- Moving the application requires the database contents and the `uploads/`
-  folder.
-- `uploads/` is git-ignored and must never be committed.
-
 ### Setup troubleshooting
 
 | Symptom | Likely cause and fix |
 |---|---|
-| `Unknown database 'citizen_management'` | Run `database_setup.sql`. |
+| `Unknown database 'citizen_management'` or a missing table | Run `database_setup.sql`, then `notifications.sql` and `complaint_attachments.sql`. |
 | `Can't create database; database exists` | The setup script does not drop the database. Use a fresh MySQL instance or restore a backup; do not blindly drop live data. |
-| `Table 'citizen_management.notifications' doesn't exist` | Run `notifications.sql`. |
-| `Table 'citizen_management.complaint_attachments' doesn't exist` | Run `complaint_attachments.sql`. |
 | `Access denied` or `Communications link failure` | MySQL is not running, or the host/port/user/password in `db.properties` is wrong. |
 | Attachments missing after moving the project | The working directory changed, or `uploads/` was not copied. |
-| MP4 does not open | The operating system has no default player associated with MP4. |
 | Email is not sent | `mail.enabled` is false, the App Password is missing/wrong, or the application was not restarted. |
+| MP4 does not open | The operating system has no default player associated with MP4. |
 | NetBeans reports missing JARs | Remove the broken references and re-add the seven JARs from `lib/`. |
 | Java 11 module-location warning | Expected when compiling with a newer JDK; not a build failure. |
 
 ## Demo accounts
-The standard setup seeds seven administrator accounts via `admin_accounts.sql`.
-Demo citizens appear only after running `sample_data.sql`.
+
+The standard setup provisions seven administrator accounts through
+`admin_accounts.sql`; demo citizens appear only after running `sample_data.sql`.
 
 | Role | Username | Password | Department |
 |---|---|---|---|
@@ -467,31 +521,40 @@ Demo citizens appear only after running `sample_data.sql`.
 | DEPT_OFFICER | `roads_officer` | `officer123` | Roads & Infrastructure |
 | DEPT_OFFICER | `general_officer` | `officer123` | General Administration |
 
-All six officer accounts share the password `officer123`. The SUPER_ADMIN uses `admin123`.
+All six officer accounts share the password `officer123`. The SUPER_ADMIN uses
+`admin123`.
 
-**Important**: These are coursework/demo credentials only. **Must be changed
+**Important:** these are coursework/demo credentials only and **must be changed
 before any real deployment.**
 
-**How to customize credentials**:
-- **Before first run**: Edit `admin_accounts.sql` and change the username, password,
-or salt in any of the seven `INSERT IGNORE` lines. The password hash must be
-computed as `SHA2(UTF-8(salt + password), 256)` where salt is a 32-character
-hex string.
-- **After accounts are created**: To change a password, use a standalone SQL UPDATE
-(outside `admin_accounts.sql`):
+**How to customize credentials:**
+
+- **Before first run:** edit `admin_accounts.sql` and change the username,
+  password, or salt in any of the seven `INSERT IGNORE` lines. The password hash
+  must be `SHA2(CONCAT(salt, password), 256)` where the salt is a 16-byte value
+  represented as 32 hexadecimal characters. This matches the JDBC login
+  algorithm, which hashes the UTF-8 bytes of `salt + password`.
+- **After accounts are created:** change a password with a standalone SQL
+  `UPDATE` (outside `admin_accounts.sql`):
+
   ```sql
-  UPDATE admins SET salt = 'new32hexsalt', password_hash = SHA2(UTF-8('new32hexsalt' + 'newpassword'), 256) WHERE username = 'water_officer';
+  -- Replace the salt with a new 16-byte value (32 hex characters) and the
+  -- password with the new one.
+  UPDATE admins
+  SET salt = 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
+      password_hash = SHA2(CONCAT('a1b2c3d4e5f60718293a4b5c6d7e8f90', 'newpassword'), 256)
+  WHERE username = 'water_officer';
   ```
-- Rerunning `admin_accounts.sql` does NOT change existing accounts (due to
-`INSERT IGNORE`).
 
-- **Citizen accounts**: The four optional demo citizen accounts from
-`sample_data.sql` (`ayesha@example.com`/etc. with `citizen123`) remain
-separately documented and distinct from administrator accounts.
+- Re-running `admin_accounts.sql` does not change existing accounts because it
+  uses `INSERT IGNORE`.
+- **Citizen accounts:** the four optional demo citizens from `sample_data.sql`
+  (`ayesha@example.com` and others) use `citizen123` and are separate from the
+  administrator accounts.
+- **Password hashing:** the application uses SHA-256(salt + password). A new
+  salt is 16 random bytes represented as 32 hex characters.
 
-- **Password hashing**: Uses SHA-256(salt + password) matching the existing Java
-algorithm. A new salt is 16 random bytes represented as 32 hex characters;
-the hash is SHA-256 of the UTF-8 concatenation of salt + password.## Complaint attachments
+## Complaint attachments
 
 Citizens may optionally attach evidence to a complaint.
 
@@ -506,6 +569,8 @@ Citizens may optionally attach evidence to a complaint.
 - Selected files are **copied**, never moved. Originals stay untouched.
 - Stored layout: `uploads/<tracking-id>/attachment_01.jpg`,
   `attachment_02.mp4`, and so on.
+- `uploads/` is created automatically on the first attachment submission,
+  is git-ignored, and must never be committed.
 - Stored paths are relative; absolute paths and paths escaping `uploads/` are
   rejected.
 - Administrators see attachments in **View Detail**. Images preview inside the
@@ -515,10 +580,11 @@ Citizens may optionally attach evidence to a complaint.
 - Validation checks extension, a basic file signature, readable non-empty
   content, per-file size, file count, and combined size. It does not fully
   decode or prove playability.
-- Attachments are not embedded in PDF reports and are not uploaded to any cloud
-  service.
-- A hard crash between file copy and commit can leave an orphan folder; there
-  is no automatic cleanup yet.
+- Back up `uploads/` separately from the database. Restoring MySQL alone leaves
+  attachment rows pointing to missing files, and moving the application requires
+  both the database contents and the `uploads/` folder.
+- A hard crash between file copy and commit can leave an orphan folder; there is
+  no automatic cleanup yet.
 
 ## Database overview
 
@@ -669,51 +735,29 @@ Key design points:
 
 - Department is derived through `categories.dept_id`; it is not stored on
   `complaints` (3NF).
-- `cities` stores `province_id` instead of repeating province names.
-- Foreign keys use `ON DELETE RESTRICT`; government records are not cascade
-  deleted.
-- Citizens are deactivated with `is_active`, not physically deleted.
-- Unique keys cover CNIC, email, username, tracking ID, and attachment path.
+- Foreign keys use `ON DELETE RESTRICT`; citizens are soft-deleted with
+  `is_active`, not physically removed.
 - `complaint_attachments` stores metadata only; media bytes stay on disk.
 
 The current schema has **10 tables**: 8 created by `database_setup.sql` and 2
 additive migration tables.
 
-## Database implementation
+## Database highlights
 
-**Triggers (5)**
+The schema enforces integrity with primary keys, foreign keys, unique keys,
+`CHECK` constraints, and `ENUM` values. An append-only audit table records each
+status change, and five triggers maintain the first history row, `resolved_at`,
+and the audit guard. Registration, complaint submission, and status updates run
+as transactions; notifications share the same transaction, while email is sent
+after commit.
 
-| Trigger | Behavior |
-|---|---|
-| `trg_complaint_after_insert` | Writes the first history row when a complaint is inserted |
-| `trg_complaint_before_update` | Sets `resolved_at` when entering Resolved; clears it when leaving |
-| `trg_complaint_after_update` | Writes a history row when the status changes, using `@current_admin_id` |
-| `trg_history_block_update` | Rejects any update to the audit log |
-| `trg_history_block_delete` | Rejects any delete from the audit log |
-
-**Views (2)**
-
-- `vw_citizen_complaint_summary` — per-citizen totals and status counts using
-  LEFT JOIN, GROUP BY, and conditional sums.
-- `vw_complaint_details` — flattened complaint/citizen/category/department
-  join with the optional assigned administrator.
-
-**Transactions**
-
-- Registration inserts the citizen and welcome notification atomically.
-- Submission inserts the complaint, assigns the tracking ID, copies optional
-  files, inserts attachment metadata and the notification, then commits.
-- Status update locks the row with `SELECT ... FOR UPDATE`, checks department
-  authorization, updates the row, verifies the trigger-written history row,
-  inserts the notification, then commits.
-- Email is sent only after commit.
-- A pre-commit failure removes only files copied by that submission; a commit
-  exception preserves files because the outcome is unknown.
+The full trigger, view, and transaction walkthrough is in
+[Part B of the PRD](docs/IDENTIX_PRD.md).
 
 ## Testing status
 
-The four major features were functionally tested by the project owner on the
-current working copy.
+The main features were functionally tested by the project owner on the current
+working copy.
 
 | Area | Status |
 |---|---|
@@ -727,10 +771,8 @@ current working copy.
 | Java 11 runtime | Not separately verified |
 
 This project does not claim exhaustive verification of every size limit,
-corrupt-file case, rollback path, or authorization-bypass scenario. Some email
-alert routes were also not individually exercised. See `AGENTS.md` and the
-[PRD](docs/IDENTIX_PRD.pdf) (Markdown source: [`docs/IDENTIX_PRD.md`](docs/IDENTIX_PRD.md))
-for the detailed testing record.
+corrupt-file case, rollback path, or authorization-bypass scenario. See
+[`docs/IDENTIX_PRD.md`](docs/IDENTIX_PRD.md) for the full testing record.
 
 ## Project structure
 
@@ -739,6 +781,7 @@ IDENTIX/
 ├── build.xml                   Ant build file
 ├── manifest.mf                 Runtime manifest (main class + class path)
 ├── database_setup.sql          Fresh database schema, triggers, views, seed data
+├── admin_accounts.sql          Seven standard demo administrator accounts (idempotent)
 ├── notifications.sql           Additive notifications table migration
 ├── complaint_attachments.sql   Additive attachment metadata migration
 ├── sample_data.sql             Optional demo citizens and complaints
@@ -751,7 +794,8 @@ IDENTIX/
 ├── docs/
 │   ├── IDENTIX_PRD.md          Product requirements and technical design (source)
 │   ├── IDENTIX_PRD.pdf         Same document, formatted for submission (official)
-│   └── diagrams/               Six Mermaid source diagrams
+│   ├── diagrams/               Six Mermaid source diagrams
+│   └── screenshots/            Eighteen application screenshots for this README
 ├── lib/                        Seven bundled JARs + licenses/
 ├── src/citizen/
 │   ├── model/                  Data model classes
@@ -759,7 +803,6 @@ IDENTIX/
 │   ├── util/                   Database, email, PDF, attachment utilities
 │   ├── resources/fonts/        DejaVu Sans regular/bold
 │   └── ui/                     Swing screens
-├── test/                       No automated test suite
 ├── uploads/                    Local attachment storage (runtime, git-ignored)
 ├── nbproject/                  NetBeans Ant project metadata
 ├── build/                      Generated build output (git-ignored)
@@ -770,10 +813,9 @@ The source tree contains 35 Java files.
 
 ## Documentation
 
-- [`docs/IDENTIX_PRD.pdf`](docs/IDENTIX_PRD.pdf) — the same document as a
-  formatted, print-ready PDF (37 pages; A4 narrative with A3 fold-out diagram
-  plates and a single A2 entity-relationship plate). This PDF is the official
-  deliverable for submission; the Markdown file below is the editable source.
+- [`docs/IDENTIX_PRD.pdf`](docs/IDENTIX_PRD.pdf) — the same document formatted
+  for submission. This PDF is the official deliverable; the Markdown file below
+  is the editable source.
 - [`docs/IDENTIX_PRD.md`](docs/IDENTIX_PRD.md) — requirements, database design,
   Java implementation, verification, and diagram evidence checklist.
 - [`docs/diagrams/`](docs/diagrams/) — editable Mermaid sources:
@@ -808,23 +850,21 @@ Current limitations:
 - Desktop-only; no web or mobile client.
 - Attachments and generated PDFs are local; there is no cloud sync.
 - Citizens cannot reopen their own attachments after submission.
-- A hard crash can leave an orphan `uploads/<tracking-id>/` folder.
-- Email is best-effort with no durable retry queue.
-- Notifications are not pushed; the unread badge refreshes every 30 seconds.
+- Email is best-effort with no durable retry queue, and notifications are polled
+  every 30 seconds rather than pushed.
 - PDF reports reject non-Latin scripts and have no date-range filters.
 - Passwords use salted SHA-256, not bcrypt or Argon2.
-- One shared JDBC connection; intended for one desktop user.
-- The working directory must be the project root.
-- MP4 playback depends on an operating-system player.
-- Status values are validated, but no transition matrix is enforced.
-- No automated tests; Java 11 runtime execution is unverified.
-- No project-level license.
+- One shared JDBC connection; intended for one desktop user, and the working
+  directory must be the project root.
+- MP4 playback depends on an operating-system player, and no transition matrix
+  is enforced for complaint status.
+- No automated tests; Java 11 runtime execution is unverified, and no
+  project-level license is declared.
 
 Future scope:
 
 - Web version, last in the planned sequence.
-- Citizen attachment viewing.
-- Orphan attachment cleanup.
+- Citizen attachment viewing and orphan attachment cleanup.
 - Real-time notifications.
 - Report date filters and summary totals.
 - Stronger password hashing and automated tests.
