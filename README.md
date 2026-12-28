@@ -34,12 +34,12 @@
 
 | # | Name | Student ID | Role |
 |---|---|---|---|
-| 1 | Saim Arshad | 25F-CS-168 | Group Leader |
-| 2 | Umayma Ahsan | 25F-CS-174 | Member |
+| 1 | Adeel Hussain | 25F-CS-170 | Group Leader |
+| 2 | Saim Arshad | 25F-CS-168 | Member |
 | 3 | Muhammad Anas | 25F-CS-183 | Member |
 | 4 | Mir M. Sarmad Ali | 25F-CS-149 | Member |
 | 5 | Muhammad Ibrahim | 25F-CS-138 | Member |
-| 6 | Adeel Hussain | 25F-CS-170 | Member |
+| 6 | Umayma Ahsan | 25F-CS-174 | Member |
 
 ## Table of Contents
 
